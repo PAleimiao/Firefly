@@ -1,7 +1,7 @@
 ---
 title: Arch Linux 图形化安装向导：让小白也能一键装 Arch
 published: 2026-08-01
-description: 基于 Bash + Dialog 的 Arch Linux 图形化安装向导，支持自动/手动双模式，硬件自动检测，驱动全覆盖，让小白也能轻松安装 Arch。
+description: 基于 Bash + Dialog 的 Arch Linux 图形化安装向导，支持自动/精简/手动三模式，三语言纯 ASCII 界面，硬件自动检测，让小白也能轻松安装 Arch。
 tags: [Arch Linux, Linux, 安装教程, 开源项目, Bash]
 category: 技术
 slug: arch-install-wizard
@@ -21,13 +21,15 @@ Arch Linux 被誉为最纯粹的 Linux 发行版之一，滚动更新、软件�
 
 **核心特点：**
 
-- **零依赖**：仅需 `dialog`，Arch Live CD 里一行命令就能装
+- **零依赖**：仅需 `dialog` 和 `git`，Arch Live CD 里一行命令就能装
 - **纯 Bash**：不需要 Python、不需要 tkinter、不需要图形桌面
-- **双模式**：自动安装（一键傻瓜式）和手动安装（逐步自定义）
+- **三模式**：自动安装（一键傻瓜式）、精简安装（GNOME + 中文 + 输入法 + 联网 + WorkBuddy）、手动安装（逐步自定义）
+- **三语言纯 ASCII**：拼音 / 英文 / 中式英语，Arch ISO 没有中文字体也不会乱码
 - **硬件检测**：自动扫描 CPU、显卡、声卡、网卡、蓝牙、触摸板等
 - **驱动全覆盖**：NVIDIA / AMD / Intel 显卡、声卡、无线网卡、蓝牙、触摸板、打印机、摄像头、Wine
 - **系统优化**：zram 内存压缩、swap、fstab noatime、firewalld 防火墙
 - **安全机制**：双系统检测 + 蜂鸣器警报、密码二次确认、格式化二次确认
+- **引导兼容**：UEFI 自动建 ESP，Legacy BIOS + GPT 自动建 BIOS Boot 分区，GRUB 不再报 blocklists
 
 > [!NOTE]
 > 这个项目非完全对标 Arch 官方安装流程
@@ -87,29 +89,38 @@ Arch Linux 被誉为最纯粹的 Linux 发行版之一，滚动更新、软件�
 - **桌面环境**：GNOME Wayland（Ubuntu 风格，新手友好）
 - **系统语言**：英文（en_US.UTF-8），可在设置中后续添加中文
 - **默认密码**：`arch`（用户名：`user`）
-- **分区方案**：自动（EFI 512M + Swap 8G + Root 剩余）
+- **分区方案**：自动（EFI 512M + Swap 8G + Root 剩余）；Legacy BIOS + GPT 会自动建 2MiB 的 BIOS Boot 分区
 - **镜像源**：中国镜像（清华/中科大/阿里）
 - **显卡驱动**：自动检测安装
 - **声卡/网卡/蓝牙/触摸板**：自动安装
 - **Wine**：自动安装 + 配置
-- **常用软件**：Firefox、Edge、QQ、微信、星火商店、LibreOffice、VLC、网易云音乐、VS Code
+- **基础工具**：`base-devel`、`git`、`curl`、`wget`、`vim`、`nano`、`NetworkManager`、`noto-fonts-cjk` 等
 - **系统优化**：zram + swap + fstab noatime + firewalld
-- **装完自动更新并重启**
+- **装完提示手动执行 `reboot` 重启**（不自动重启，避免误操作）
 
-### 4. 手动安装模式
+### 4. 精简安装模式 `[LITE]`
+
+只想赶紧进系统、剩下的慢慢装？选这个：
+
+- **只装**：GNOME + 简体中文（zh_CN.UTF-8）+ Noto CJK 字体 + Fcitx5 拼音输入法 + 基础联网 + WorkBuddy AppImage
+- **默认密码**：`arch`（用户名：`user`）
+- **分区/镜像/引导**：与自动模式一致
+- 其余软件（QQ、微信、播放器、开发工具等）进系统后自己用 WorkBuddy 装，或者跑 `install-workbuddy` 补装 WorkBuddy
+
+### 5. 手动安装模式
 
 适合想自定义的老手：
 
-- 磁盘分区（自动 / 手动，支持 `512M`、`8G`、`100G` 格式输入）
+- 磁盘分区（自动 / 手动，支持 `512M`、`8G`、`100G` 格式输入，自定义分区大小）
 - 文件系统（ext4 / btrfs / xfs）
 - 用户名/密码/主机名
-- 时区/语言（中文/英文/日文/韩文）
-- 桌面环境（Hyprland / GNOME / KDE / XFCE）
+- 时区/系统语言（中文/英文/日文/韩文）
+- 桌面环境（Hyprland / GNOME / KDE / XFCE / 不装桌面）
 - 驱动自选（显卡/声卡/无线/蓝牙/触摸板/打印机/摄像头/Wine）
 - 额外软件包（浏览器/编辑器/多媒体/办公/游戏）
 - 网络管理器/镜像源
 
-### 5. 脚本预览（不直接执行）
+### 6. 脚本预览（不直接执行）
 
 向导**不会直接执行危险操作**，而是生成安装脚本，让你先审查：
 
@@ -138,8 +149,8 @@ bash /tmp/arch-install.sh
 
 ```bash
 # 1. 连接网络（有线自动连，无线用 iwctl 或 dhcpcd）
-# 2. 安装 dialog（仅需这一步）
-pacman -Sy --noconfirm dialog
+# 2. 安装 dialog 和 git（Arch ISO 默认没有 git，不装的话 git clone 会一直提示）
+pacman -Sy --noconfirm dialog git
 
 # 3. 克隆仓库
 git clone https://github.com/PAleimiao/Arch-Install-Wizard.git
@@ -148,6 +159,16 @@ cd Arch-Install-Wizard
 # 4. 运行向导
 bash arch-install-wizard.sh
 ```
+
+> [!TIP]
+> 如果网络不好、克隆 GitHub 老是被重置，也可以直接从代理/镜像节点拉，或者先下载 zip 解压：
+>
+> ```bash
+> pacman -Sy --noconfirm dialog curl unzip
+> curl -L -o arch-install-wizard.zip https://github.com/PAleimiao/Arch-Install-Wizard/archive/refs/heads/main.zip
+> unzip arch-install-wizard.zip && cd Arch-Install-Wizard-main
+> bash arch-install-wizard.sh
+> ```
 
 ### 界面操作
 
@@ -160,14 +181,15 @@ bash arch-install-wizard.sh
 
 ### 安装流程
 
-1. **选择模式**：自动安装 / 手动安装
-2. **硬件检测**：自动扫描，显示报告
-3. **双系统检测**：如有其他系统，会警告并需要确认
-4. **选择磁盘**：选择要安装的目标硬盘
-5. **配置选项**：根据模式不同，配置分区、用户、桌面等
-6. **确认**：显示完整配置摘要，二次确认
-7. **生成脚本**：脚本保存到 `/tmp/arch-install.sh`
-8. **执行安装**：在终端中运行 `bash /tmp/arch-install.sh`
+1. **选择语言**：拼音 / 英文 / 中式英语（纯 ASCII，Arch ISO 里不会乱码）
+2. **选择模式**：自动安装 / 精简安装 / 手动安装
+3. **硬件检测**：自动扫描，显示报告
+4. **双系统检测**：如有其他系统，会警告并需要确认
+5. **选择磁盘**：选择要安装的目标硬盘
+6. **配置选项**：根据模式不同，配置分区、用户、桌面等
+7. **确认**：显示完整配置摘要，二次确认
+8. **生成脚本**：脚本保存到 `/tmp/arch-install.sh`
+9. **执行安装**：在终端中运行 `bash /tmp/arch-install.sh`
 
 安装过程大约需要 **10-30 分钟**，取决于网络速度和硬件性能。
 
@@ -191,11 +213,28 @@ A: 向导会自动检测显卡类型并安装对应驱动。如果安装后黑�
 
 ### Q: 无线网卡没驱动？
 
-A: 向导会安装常见无线固件（`linux-firmware`、`broadcom-wl-dkms`、`rtl88xxau-aircrack-dkms`）。如果还是不行，建议先插网线上网，进系统后再查具体型号手动安装。
+A: 向导会安装常见无线固件和驱动（`linux-firmware`、`iwd`、`wpa_supplicant`、`broadcom-wl-dkms` 等，按硬件检测结果装）。如果还是不行，建议先插网线上网，进系统后再查具体型号手动安装。
 
-### Q: 为什么默认语言是英文？
+### Q: 启动向导时提示 `git: command not found`？
 
-A: 自动模式默认英文是为了避免中文字体渲染问题。安装完成后可以在 GNOME 设置中添加中文输入法（Fcitx5 / IBus）。手动模式可以选择中文。
+A: Arch ISO 默认不带 git，照着上面的命令先执行 `pacman -Sy --noconfirm dialog git` 再克隆仓库。Repository 里只有脚本，不装 git 是拉不下来的。
+
+### Q: 界面乱码 / 为什么默认语言是英文？
+
+A: Arch ISO 里没有中文字体，直接显示中文会变成方块。所以向导界面提供**拼音 / 英文 / 中式英语**三种纯 ASCII 语言，启动第一步随便选一个都不会乱码。自动模式的目标系统默认英文（`en_US.UTF-8`），想要中文桌面可以选**精简安装**，或者装完再装 `noto-fonts-cjk` + Fcitx5。
+
+### Q: Legacy BIOS + GPT 装 GRUB 报 `will not proceed with blocklists`？
+
+A: 这是旧版脚本的坑：Legacy BIOS 在 GPT 盘上需要一个 BIOS Boot 分区才能装 `i386-pc` 版 GRUB。现在脚本会自动建 2MiB 的 `bios_grub` 分区，不会再撞这个错。如果是旧版脚本装到一半遇到，可以救一下：
+
+```bash
+parted -s /dev/sda set 1 bios_grub on
+sed -i '/boot\/efi/d' /mnt/etc/fstab
+arch-chroot /mnt grub-install --target=i386-pc --recheck /dev/sda
+arch-chroot /mnt grub-mkconfig -o /boot/grub/grub.cfg
+umount -R /mnt
+reboot
+```
 
 ## 项目地址
 
