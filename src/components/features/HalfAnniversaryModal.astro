@@ -1,0 +1,204 @@
+---
+// CXL 避难所 · 半周年快乐弹窗
+// 仅在首页挂载；关闭后本次浏览（sessionStorage）内不再弹出。
+// 活动结束后想撤掉，只需删除 [...page].astro 中的 <HalfAnniversaryModal /> 引用即可。
+---
+
+<div id="cxl-anniv-modal" class="cxl-anniv-overlay" role="dialog" aria-modal="true" aria-labelledby="cxl-anniv-title" hidden>
+	<div class="cxl-anniv-card">
+		<div class="cxl-anniv-topbar"></div>
+		<button type="button" class="cxl-anniv-close" data-anniv-close aria-label="关闭弹窗">
+			<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+				<path d="M6 6l12 12M18 6L6 18"></path>
+			</svg>
+		</button>
+
+		<div class="cxl-anniv-body">
+			<div class="cxl-anniv-badge">CXL 避难所 · cxl--package.top</div>
+			<h2 id="cxl-anniv-title" class="cxl-anniv-title">半周年快乐！</h2>
+			<p class="cxl-anniv-text">
+				不知不觉这个赛博小据点又陪你走过了一段日子。谢谢你来看站长折腾 Arch、写脚本、记录日常，避难所的灯一直亮着。
+			</p>
+			<p class="cxl-anniv-text">
+				愿接下来的日子：信号满格、编译零报错、抽卡不歪！
+			</p>
+			<p class="cxl-anniv-sign">—— 啊嘞喵 @ CXL 避难所</p>
+			<button type="button" class="cxl-anniv-ok" data-anniv-close>好耶，收下祝福</button>
+		</div>
+	</div>
+</div>
+
+<style>
+	.cxl-anniv-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 100000;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 1.25rem;
+		background: rgba(15, 20, 30, 0.42);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+		opacity: 0;
+		transition: opacity 0.22s ease;
+	}
+	.cxl-anniv-overlay[hidden] {
+		display: none;
+	}
+	.cxl-anniv-overlay.is-visible {
+		opacity: 1;
+	}
+	.cxl-anniv-card {
+		position: relative;
+		width: 100%;
+		max-width: 420px;
+		border-radius: var(--radius-large, 1rem);
+		background: var(--card-bg);
+		--anniv-fg: rgba(20, 28, 38, 0.88);
+		--anniv-muted: rgba(20, 28, 38, 0.6);
+		color: var(--anniv-fg);
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+		overflow: hidden;
+		transform: translateY(10px) scale(0.97);
+		transition: transform 0.22s ease;
+	}
+	:global(:root.dark) .cxl-anniv-card {
+		--anniv-fg: rgba(235, 240, 245, 0.92);
+		--anniv-muted: rgba(235, 240, 245, 0.65);
+	}
+	.cxl-anniv-overlay.is-visible .cxl-anniv-card {
+		transform: translateY(0) scale(1);
+	}
+	.cxl-anniv-topbar {
+		height: 6px;
+		background: linear-gradient(90deg, var(--primary), oklch(0.8 0.12 var(--hue)));
+	}
+	.cxl-anniv-close {
+		position: absolute;
+		top: 14px;
+		right: 12px;
+		width: 34px;
+		height: 34px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: none;
+		border-radius: 10px;
+		background: var(--btn-regular-bg);
+		color: var(--content-meta);
+		cursor: pointer;
+		transition: background-color 0.15s ease;
+	}
+	.cxl-anniv-close:hover {
+		background: var(--btn-regular-bg-hover);
+	}
+	.cxl-anniv-body {
+		padding: 1.75rem 1.6rem 1.5rem;
+		text-align: center;
+	}
+	.cxl-anniv-badge {
+		display: inline-block;
+		font-size: 0.75rem;
+		font-weight: 600;
+		padding: 0.25rem 0.7rem;
+		border-radius: 999px;
+		background: var(--btn-regular-bg);
+		color: var(--btn-content);
+		margin-bottom: 0.9rem;
+	}
+	.cxl-anniv-title {
+		font-size: 1.65rem;
+		font-weight: 800;
+		margin: 0 0 0.9rem;
+		color: var(--primary);
+		letter-spacing: 0.03em;
+	}
+	.cxl-anniv-text {
+		font-size: 0.92rem;
+		line-height: 1.75;
+		margin: 0 0 0.65rem;
+		color: var(--anniv-fg);
+	}
+	.cxl-anniv-sign {
+		font-size: 0.8rem;
+		margin: 0.9rem 0 1.35rem;
+		color: var(--anniv-muted);
+	}
+	.cxl-anniv-ok {
+		display: inline-block;
+		padding: 0.55rem 1.5rem;
+		border: none;
+		border-radius: 0.7rem;
+		font-size: 0.92rem;
+		font-weight: 700;
+		color: #fff;
+		background: var(--primary);
+		cursor: pointer;
+		transition: filter 0.15s ease, transform 0.15s ease;
+	}
+	.cxl-anniv-ok:hover {
+		filter: brightness(1.06);
+	}
+	.cxl-anniv-ok:active {
+		transform: scale(0.97);
+	}
+</style>
+
+<script>
+	function initHalfAnniversaryModal() {
+		const overlay = document.getElementById("cxl-anniv-modal");
+		if (!overlay || overlay.dataset.bound === "1") return;
+		overlay.dataset.bound = "1";
+
+		const KEY = "cxl-half-anniv-closed";
+		let closed = false;
+		try {
+			closed = sessionStorage.getItem(KEY) === "1";
+		} catch {
+			closed = false;
+		}
+		if (closed) {
+			overlay.remove();
+			return;
+		}
+
+		// 挂到 body 下，避免祖先 onload-animation / main-grid 的 transform 使 fixed 定位失效
+		if (overlay.parentElement !== document.body) {
+			document.body.appendChild(overlay);
+		}
+
+		const show = () => {
+			overlay.hidden = false;
+			requestAnimationFrame(() => overlay.classList.add("is-visible"));
+		};
+
+		const close = () => {
+			overlay.classList.remove("is-visible");
+			try {
+				sessionStorage.setItem(KEY, "1");
+			} catch {
+				/* ignore storage errors */
+			}
+			setTimeout(() => {
+				overlay.hidden = true;
+			}, 200);
+		};
+
+		overlay.querySelectorAll("[data-anniv-close]").forEach((btn) => {
+			btn.addEventListener("click", close);
+		});
+		overlay.addEventListener("click", (e) => {
+			if (e.target === overlay) close();
+		});
+		document.addEventListener("keydown", (e) => {
+			if (e.key === "Escape" && !overlay.hidden) close();
+		});
+
+		// 稍等页面入场动画后再弹出，观感更自然
+		setTimeout(show, 450);
+	}
+
+	initHalfAnniversaryModal();
+	document.addEventListener("astro:page-load", initHalfAnniversaryModal);
+</script>

@@ -1,8 +1,9 @@
 ---
 import type { GetStaticPaths } from "astro";
 import Pagination from "@/components/common/Pagination.astro";
+import HalfAnniversaryModal from "@/components/features/HalfAnniversaryModal.astro";
 import PostPage from "@/components/layout/PostPage.astro";
-import { siteConfig, announcementConfig } from "@/config";
+import { announcementConfig, siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@/utils/content-utils";
 export const getStaticPaths = (async ({ paginate }) => {
@@ -20,6 +21,7 @@ const announcement = announcementConfig;
 ---
 
 <MainGridLayout>
+  {page.currentPage === 1 && <HalfAnniversaryModal />}
   {
     announcement && announcement.content && (
       <div
